@@ -111,6 +111,21 @@ canvas#particle-canvas{position:fixed;inset:0;pointer-events:none;z-index:1;opac
 .ev-chip.combined-tag{border-left:3px solid rgba(255,255,255,.5)}
 .ev-more{font-size:.52rem;color:var(--accent);opacity:.65;font-family:var(--font-body);padding:0 3px}
 
+/* Member photo avatars shown on combined calendar day cells */
+.d-member-avatars{display:flex;flex-wrap:wrap;gap:2px;padding:2px 1px 0;min-height:0}
+.d-member-av{width:16px;height:16px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.7);flex-shrink:0;background:var(--accent)}
+.d-member-av-init{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);flex-shrink:0;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.5rem;color:#fff;font-family:var(--font-display);font-weight:700;line-height:1}
+/* Friend photo panel in combined day panel */
+.cs-member-photos-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cs-member-photo-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.cs-member-photo-av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:rgba(128,128,128,.12)}
+.cs-member-photo-av-init{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;font-family:var(--font-display);font-weight:700}
+.cs-member-photo-name{font-family:var(--font-body);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);opacity:.7}
+.cs-member-photo-you{font-size:.48rem;opacity:.5;color:var(--accent)}
+/* Photo upload hint ring */
+.cs-member-photo-av-init.can-upload,.cs-member-photo-av.can-upload{box-shadow:0 0 0 2px rgba(74,143,168,.4);transition:box-shadow .2s}
+.cs-member-photo-av-init.can-upload:hover,.cs-member-photo-av.can-upload:hover{box-shadow:0 0 0 3px var(--accent)}
+
 /* ── TOOLTIP ── */
 .tooltip{position:fixed;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border:1.5px solid var(--accent);border-radius:13px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.2);z-index:600;min-width:175px;max-width:250px;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;font-family:var(--font-body)}
 .tooltip.show{opacity:1;transform:translateY(0)}
@@ -356,32 +371,119 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
 }
 ::selection{background:var(--accent);color:#fff}
 
-/* ═══ COMBINED SCREEN — full separate calendar ═══ */
-#combined-screen{justify-content:flex-start;overflow:hidden;padding:0;z-index:2;background:transparent;display:flex;flex-direction:column}
-/* Combined header */
-.cs-header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:8px;position:relative;z-index:10;flex-shrink:0}
-.cs-header-glass{position:absolute;inset:0;background:rgba(255,255,255,.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.18);z-index:-1}
-.cs-title{font-family:var(--font-display);font-size:1.25rem;font-style:italic;color:var(--text);line-height:1}
-.cs-subtitle{font-family:var(--font-body);font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);opacity:.65}
-.cs-back-btn{padding:7px 14px;border:1.5px solid var(--accent);background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:var(--btn-border-radius,50px);color:var(--text);font-family:var(--font-body);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;white-space:nowrap}
+/* ════════════════════════════════════
+   PHOTO ALBUM PANEL
+════════════════════════════════════ */
+#album-panel{width:min(860px,97vw);top:50%;left:50%;transform:translate(-50%,-50%) scale(.92);max-height:92vh}
+#album-panel.show{transform:translate(-50%,-50%) scale(1)}
+.album-tabs{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.album-tab{padding:5px 14px;border-radius:20px;border:1.5px solid rgba(128,128,128,.18);background:rgba(255,255,255,.12);font-family:var(--font-body);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;color:var(--text)}
+.album-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:2px}
+.album-cell{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;aspect-ratio:1;background:rgba(128,128,128,.07);border:1px solid rgba(128,128,128,.1);transition:transform .2s,box-shadow .2s}
+.album-cell:hover{transform:scale(1.03);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.album-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.album-cell-label{position:absolute;bottom:0;left:0;right:0;padding:6px 8px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-family:var(--font-body);font-size:.54rem;letter-spacing:.08em;text-transform:uppercase}
+.album-cell-date{font-size:.62rem;opacity:.85}
+.album-cell-src{font-size:.48rem;opacity:.55;margin-top:1px}
+.album-empty{text-align:center;padding:32px;font-family:var(--font-accent);font-size:1.05rem;color:var(--accent);opacity:.35}
+/* Lightbox */
+#album-lightbox{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s}
+#album-lightbox.show{opacity:1;pointer-events:all}
+.lb-inner{position:relative;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lb-inner img{max-width:84vw;max-height:72vh;object-fit:contain;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb-caption{color:#fff;font-family:var(--font-display);font-size:1.1rem;font-style:italic;opacity:.85;text-align:center}
+.lb-sub{color:rgba(255,255,255,.5);font-family:var(--font-body);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.lb-close{position:absolute;top:-14px;right:-14px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:1.3rem;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.lb-close:hover{background:rgba(255,255,255,.3)}
+
+/* ════════════════════════════════════
+   LIKES & COMMENTS (combined events)
+════════════════════════════════════ */
+.ev-reactions{margin-top:6px;padding-top:6px;border-top:1px solid rgba(128,128,128,.1)}
+.ev-like-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ev-like-btn{background:none;border:1.5px solid rgba(128,128,128,.2);border-radius:20px;padding:3px 10px;font-family:var(--font-body);font-size:.62rem;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .2s;color:var(--text)}
+.ev-like-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ev-like-btn.liked{background:rgba(224,80,120,.1);border-color:#e05078;color:#e05078}
+.ev-like-count{font-size:.6rem;color:var(--accent);font-family:var(--font-body);opacity:.7}
+.ev-liked-by{font-size:.56rem;font-family:var(--font-body);color:var(--text);opacity:.45;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-comments{display:flex;flex-direction:column;gap:5px;margin-bottom:6px;max-height:160px;overflow-y:auto}
+.ev-comments::-webkit-scrollbar{width:2px}
+.ev-comments::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+.ev-comment{display:flex;gap:7px;align-items:flex-start}
+.ev-comment-av{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-family:var(--font-display);font-weight:700;overflow:hidden}
+.ev-comment-av img{width:100%;height:100%;object-fit:cover}
+.ev-comment-body{flex:1;background:rgba(128,128,128,.06);border-radius:10px;padding:5px 9px;border:1px solid rgba(128,128,128,.08)}
+.ev-comment-name{font-family:var(--font-body);font-size:.54rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.ev-comment-text{font-family:var(--font-body);font-size:.75rem;color:var(--text);line-height:1.4;word-break:break-word}
+.ev-comment-del{background:none;border:none;cursor:pointer;color:#ccc;font-size:.65rem;transition:color .2s;padding:0 0 0 4px;margin-top:2px;flex-shrink:0}
+.ev-comment-del:hover{color:#e05050}
+.ev-comment-input-row{display:flex;gap:6px;align-items:center}
+.ev-comment-inp{flex:1;padding:6px 10px;border:1.5px solid rgba(128,128,128,.18);border-radius:20px;font-family:var(--font-body);font-size:.74rem;color:var(--text);background:rgba(240,247,244,.5);outline:none;transition:border-color .2s}
+.ev-comment-inp:focus{border-color:var(--accent)}
+.ev-comment-send{background:var(--accent);color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:filter .2s;flex-shrink:0}
+.ev-comment-send:hover{filter:brightness(1.15)}
+
+/* ═══ COMBINED SCREEN — true full-screen, personal-mirror layout ═══ */
+#combined-screen{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  overflow:hidden;padding:0;
+  z-index:2;background:transparent;
+}
+/* Re-use .cal-header for combined — keep it identical to personal */
+#combined-screen .cal-header{
+  max-width:100%;width:100%;flex-shrink:0;
+  /* stable 3-col so arrows never shift */
+  display:grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  padding:8px 12px;gap:6px;
+}
+/* Left slot: back btn + month name */
+#combined-screen .cal-header-left{
+  display:flex;align-items:center;gap:8px;min-width:0;justify-content:flex-start;
+}
+/* Centre slot: ‹ ○ › nav — arrows are siblings of fixed-width label so never shift */
+#combined-screen .cal-nav{
+  display:flex;align-items:center;gap:6px;flex-shrink:0;
+}
+/* Right slot: action buttons */
+#combined-screen .cal-actions{
+  display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+}
+.cs-back-btn{padding:6px 11px;border:1.5px solid var(--accent);background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:var(--btn-border-radius,50px);color:var(--text);font-family:var(--font-body);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;white-space:nowrap;flex-shrink:0}
 .cs-back-btn:hover{background:var(--accent);color:#fff}
-.cs-month-nav{display:flex;align-items:center;gap:8px}
-/* Identity strip */
-.cs-identity-strip{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0}
-.cs-identity-left{display:flex;align-items:center;gap:9px}
-.cs-user-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff;font-family:var(--font-display);font-style:italic;font-weight:700;flex-shrink:0}
-.cs-user-name-wrap{display:flex;flex-direction:column}
-.cs-you-label{font-family:var(--font-body);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);opacity:.55}
-.cs-you-name{font-family:var(--font-display);font-size:.9rem;font-style:italic;color:var(--text)}
-.cs-identity-right{display:flex;align-items:center;gap:7px}
-.cs-signed-as{font-family:var(--font-body);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);opacity:.45}
-.cs-signed-name{font-family:var(--font-display);font-size:.85rem;font-style:italic;color:var(--text)}
-.cs-name-edit{background:none;border:1px solid rgba(128,128,128,.22);color:var(--accent);font-family:var(--font-body);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;opacity:.6;transition:all .2s;padding:3px 9px;border-radius:20px}
-.cs-name-edit:hover{opacity:1;border-color:var(--accent)}
-/* Combined calendar grid */
-.cs-cal-grid-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0 8px}
-.cs-cal-grid-wrap .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px 0 2px}
-.cs-cal-grid-wrap .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;flex:1;overflow-y:auto}
+/* Combined calendar grid — fills ALL remaining vertical space */
+.cs-cal-grid-wrap{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  padding:0 8px 6px;
+}
+.cs-cal-grid-wrap .cal-weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  flex-shrink:0;
+  background:var(--accent);
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.cs-cal-grid-wrap .cal-days{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  grid-auto-rows:1fr;
+  flex:1;min-height:0;
+  overflow:hidden;
+  border-radius:0 0 var(--radius) var(--radius);
+  border:1px solid rgba(255,255,255,.25);
+  border-top:none;
+  background:rgba(255,255,255,.10);
+  backdrop-filter:blur(14px);
+  box-shadow:var(--shadow);
+}
+.cs-cal-grid-wrap .cal-day{min-height:0;overflow:hidden;}
+/* Combined sections wrap — no max-width cap */
+#combined-screen .cal-sections-wrap{max-width:100%;width:100%;flex-shrink:0;}
+#combined-screen .month-banner{flex-shrink:0;}
 /* Bottom slide-up drawer */
 .cs-drawer{position:relative;flex-shrink:0;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.16);max-height:52px;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1)}
 .cs-drawer.open{max-height:75vh;overflow-y:auto}
@@ -447,8 +549,8 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
 /* Day panel in combined screen — share panel */
 #cs-day-panel-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
 #cs-day-panel-overlay.show{opacity:1;pointer-events:all}
-#cs-day-panel{position:fixed;right:-380px;top:0;bottom:0;width:340px;max-width:92vw;z-index:101;background:rgba(255,255,255,.14);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-left:1px solid rgba(255,255,255,.2);padding:20px 18px;overflow-y:auto;transition:right .38s cubic-bezier(.4,0,.2,1);box-shadow:-12px 0 48px rgba(0,0,0,.18)}
-#cs-day-panel.show{right:0}
+#cs-day-panel{position:fixed;background:rgba(255,255,255,.97);border-radius:var(--panel-radius);box-shadow:0 24px 70px rgba(0,0,0,.22);z-index:101;padding:0;transition:opacity .35s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.34,1.56,.64,1);opacity:0;pointer-events:none;border:1.5px solid rgba(128,128,128,.1);width:min(480px,96vw);top:50%;left:50%;transform:translate(-50%,-50%) scale(.92);max-height:94vh;overflow:hidden;display:flex;flex-direction:column}
+#cs-day-panel.show{opacity:1;pointer-events:all;transform:translate(-50%,-50%) scale(1)}
 /* NAME SETUP SCREEN */
 #name-setup-screen{z-index:20;background:transparent}
 .ns-card{background:rgba(255,255,255,.14);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.22);border-radius:28px;padding:40px 48px;max-width:460px;width:90%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.2)}
@@ -525,6 +627,7 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
     <div class="cal-actions">
       <button class="action-btn" id="btn-add">+ Event</button>
       <button class="action-btn" id="btn-notes">Notes</button>
+      <button class="action-btn" id="btn-album">📷 Album</button>
       <button class="action-btn" id="btn-holidays">Holidays</button>
       <button class="action-btn" id="btn-combined">🔗 Combined ✦</button>
       <button class="action-btn" id="btn-theme">Themes</button>
@@ -550,53 +653,48 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
   </div>
 </div>
 
-<!-- ══ COMBINED SCREEN — full separate calendar ══ -->
+<!-- ══ COMBINED SCREEN — mirrors personal calendar layout ══ -->
 <div class="screen hidden" id="combined-screen">
 
-  <!-- TOP HEADER BAR -->
-  <div class="cs-header" id="cs-header">
-    <div class="cs-header-glass"></div>
-    <!-- Left: back + title -->
-    <div style="display:flex;align-items:center;gap:12px;padding:0 6px;min-width:0">
-      <button class="cs-back-btn" id="cs-back-btn">← Personal</button>
+  <!-- HEADER: 3-col grid → [back+month | ‹ ○ › | actions] -->
+  <div class="cal-header" id="cs-header">
+    <div class="cal-header-glass"></div>
+    <!-- Left: back + month/year -->
+    <div class="cal-header-left">
+      <button class="cs-back-btn" id="cs-back-btn">← Back</button>
       <div>
-        <div class="cs-title" id="cs-cal-title">Combined ✦</div>
-        <div class="cs-subtitle" id="cs-cal-subtitle">Shared Calendars</div>
+        <div class="cal-month-name" id="cs-month-label" style="white-space:nowrap"></div>
+        <div class="cal-year" id="cs-year-label"></div>
       </div>
     </div>
-    <!-- Centre: month nav -->
-    <div class="cs-month-nav">
+    <!-- Centre: locked arrows -->
+    <div class="cal-nav">
       <button class="nav-btn" id="cs-btn-prev">&#8249;</button>
-      <div style="text-align:center;min-width:100px">
-        <div class="cal-month-name" id="cs-month-label" style="font-size:1rem"></div>
-        <div class="cal-year" id="cs-year-label" style="font-size:.7rem"></div>
-      </div>
+      <button class="nav-btn" id="cs-btn-today">&#9711;</button>
       <button class="nav-btn" id="cs-btn-next">&#8250;</button>
     </div>
     <!-- Right: actions -->
-    <div style="display:flex;gap:6px;align-items:center;padding:0 6px;flex-shrink:0">
+    <div class="cal-actions">
       <button class="action-btn" id="cs-add-event-btn">+ Event</button>
+      <button class="action-btn" id="cs-album-btn">📷 Album</button>
+      <button class="action-btn" id="cs-members-btn">👥 Members</button>
       <button class="action-btn" id="cs-manage-btn">Manage ✦</button>
+      <button class="action-btn" id="cs-new-cal-action-btn">+ Calendar</button>
     </div>
   </div>
 
-  <!-- WHO YOU ARE — identity strip -->
-  <div class="cs-identity-strip">
-    <div class="cs-identity-left">
-      <div class="cs-user-avatar" id="cs-avatar">?</div>
-      <div class="cs-user-name-wrap">
-        <span class="cs-you-label">Showing events for</span>
-        <span class="cs-you-name" id="cs-name-display">All Members</span>
-      </div>
-    </div>
-    <div class="cs-identity-right">
-      <span class="cs-signed-as">Signed in as</span>
-      <span class="cs-signed-name" id="cs-signed-name">Anonymous</span>
-      <button class="cs-name-edit" id="cs-name-edit-btn">✏ Edit</button>
+  <!-- CALENDAR SECTIONS — combined tabs -->
+  <div class="cal-sections-wrap" style="max-width:100%;width:100%">
+    <div class="cal-section">
+      <div class="cal-section-label">🔗 Combined</div>
+      <div class="cal-section-tabs" id="cs-cal-tabs"></div>
     </div>
   </div>
 
-  <!-- COMBINED CALENDAR GRID -->
+  <!-- MONTH BANNER -->
+  <div class="month-banner" id="cs-month-banner"></div>
+
+  <!-- CALENDAR GRID — same structure as personal, fills remaining space -->
   <div class="cs-cal-grid-wrap">
     <div class="cal-weekdays">
       <div class="cal-weekday">Sun</div><div class="cal-weekday">Mon</div>
@@ -606,52 +704,54 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
     </div>
     <div class="cal-days" id="cs-cal-days"></div>
   </div>
-
-  <!-- BOTTOM DRAWER — calendar cards, join, new -->
-  <div class="cs-drawer" id="cs-drawer">
-    <div class="cs-drawer-handle" id="cs-drawer-handle">
-      <div class="cs-drawer-pill"></div>
-      <span class="cs-drawer-label">Calendars &amp; Settings</span>
-    </div>
-    <div class="cs-drawer-body" id="cs-drawer-body">
-      <!-- User bar full -->
-      <div class="cs-user-bar">
-        <div class="cs-user-avatar-lg" id="cs-avatar-lg">?</div>
-        <div style="flex:1">
-          <div class="cs-user-name-main" id="cs-name-main">Anonymous</div>
-          <div class="cs-user-name-sub">Your name on combined events</div>
-        </div>
-        <button class="cs-name-edit" id="cs-name-edit-btn2">✏ Edit Name</button>
-      </div>
-      <!-- Join section -->
-      <div class="cs-join-wrap">
-        <div class="cs-join-label">Join with Invite Code</div>
-        <div class="cs-join-row">
-          <input class="f-input" id="cs-join-input" placeholder="Paste code or link..." style="flex:1;min-width:0">
-          <button class="cs-action-btn" id="cs-join-btn">Join ✦</button>
-        </div>
-      </div>
-      <!-- Calendar list -->
-      <div class="cs-cals-wrap" id="cs-cals-wrap"></div>
-      <!-- New button -->
-      <div class="cs-new-cal-wrap" id="cs-new-cal-btn">
-        <div class="cs-new-cal-icon">＋</div>
-        <div class="cs-new-cal-text">Create a new combined calendar</div>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- ══ COMBINED SCREEN DAY PANEL ══ -->
 <div id="cs-day-panel-overlay"></div>
 <div id="cs-day-panel">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-    <div class="dp-date-title" id="cs-dp-date-title" style="font-size:1rem"></div>
-    <button class="dp-close" id="cs-dp-close">&#x2715;</button>
+  <!-- Photo header -->
+  <div class="dp-photo-header" id="cs-dp-photo-header" style="cursor:pointer">
+    <img class="dp-photo-img" id="cs-dp-photo-img" alt="Day photo">
+    <div class="dp-photo-placeholder" id="cs-dp-photo-placeholder">
+      <span>📷</span><p>Add a photo for this day</p>
+    </div>
+    <button class="dp-photo-change" id="cs-dp-photo-change" style="display:none">Change Photo</button>
+    <!-- Dedicated input just for combined day photos -->
+    <input type="file" accept="image/*" id="cs-dp-photo-input" style="display:none">
   </div>
-  <div class="dp-section-title" style="margin-bottom:8px">Events on this day</div>
-  <div id="cs-dp-ev-list"></div>
-  <button class="submit-btn" id="cs-dp-add-btn" style="margin-top:16px;font-size:.68rem;padding:10px">+ Add Event ✦</button>
+  <div class="dp-body">
+    <div class="dp-date-row">
+      <div class="dp-date-title" id="cs-dp-date-title" style="font-size:1.1rem"></div>
+      <button class="dp-close" id="cs-dp-close">&#x2715;</button>
+    </div>
+    <!-- Member photo avatars -->
+    <div class="dp-section-title" id="cs-dp-friends-label" style="margin-bottom:6px">Members</div>
+    <div class="cs-member-photos-row" id="cs-dp-friends-row"></div>
+    <!-- Events -->
+    <div class="dp-section-title">
+      Events
+      <button class="dp-add-btn" id="cs-dp-add-btn">+ Add</button>
+    </div>
+    <div class="dp-ev-list" id="cs-dp-ev-list"></div>
+  </div>
+</div>
+
+<!-- ══ PHOTO ALBUM PANEL ══ -->
+<div class="panel" id="album-panel">
+  <button class="p-close" id="close-album">&#x2715;</button>
+  <div class="p-title">📷 Photo Album ✦</div>
+  <div class="album-tabs" id="album-tabs"></div>
+  <div class="album-grid" id="album-grid"></div>
+</div>
+
+<!-- ══ ALBUM LIGHTBOX ══ -->
+<div id="album-lightbox">
+  <div class="lb-inner">
+    <button class="lb-close" id="lb-close">&#x2715;</button>
+    <img id="lb-img" src="" alt="">
+    <div class="lb-caption" id="lb-caption"></div>
+    <div class="lb-sub" id="lb-sub"></div>
+  </div>
 </div>
 
 <!-- ══ COMBINED MANAGE PANEL ══ -->
@@ -671,7 +771,21 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
   </div>
 </div>
 
-<!-- ══ DAY DETAIL PANEL ══ -->
+<!-- ══ COMBINED MEMBERS PANEL ══ -->
+<div class="panel" id="cs-members-panel">
+  <button class="p-close" id="close-cs-members">&#x2715;</button>
+  <div class="p-title">Members &amp; Calendars ✦</div>
+  <div id="cs-members-panel-body"></div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.1)">
+    <div class="f-group">
+      <label class="f-label">Your Display Name</label>
+      <div style="display:flex;gap:8px">
+        <input class="f-input" id="cs-members-name-input" placeholder="Your name..." style="flex:1">
+        <button class="submit-btn" style="width:auto;padding:8px 16px;margin-top:0;flex-shrink:0" id="cs-members-save-name">Save ✦</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="day-panel">
   <div class="dp-photo-header" id="dp-photo-header">
     <img class="dp-photo-img" id="dp-photo-img" alt="Day photo">
@@ -680,6 +794,7 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
     </div>
     <button class="dp-photo-change" id="dp-photo-change" style="display:none">Change Photo</button>
     <input type="file" accept="image/*" id="dp-photo-input">
+    <input type="file" accept="image/*" id="cs-member-photo-input" style="display:none">
   </div>
   <div class="dp-body">
     <div class="dp-date-row">
@@ -737,14 +852,8 @@ body.theme-cheetah .dp-holiday-name{color:#a07020!important}
   <div class="p-title">My Calendars ✦</div>
   <div id="cal-list"></div>
   <div class="new-cal-section">
-    <div class="new-cal-title">+ New Calendar</div>
-    <div class="f-group"><label class="f-label">Name</label><input class="f-input" id="new-cal-name" placeholder="e.g. Family, Work..."></div>
-    <div class="f-group"><label class="f-label">Type</label>
-      <div class="cal-type-row">
-        <button class="cal-type-btn selected" data-type="personal">👤 Personal</button>
-        <button class="cal-type-btn" data-type="combined">🔗 Combined</button>
-      </div>
-    </div>
+    <div class="new-cal-title">+ New Personal Calendar</div>
+    <div class="f-group"><label class="f-label">Name</label><input class="f-input" id="new-cal-name" placeholder="e.g. Family, Work, School..."></div>
     <div class="f-group"><label class="f-label">Colour</label><div class="color-row" id="cal-color-row"></div></div>
     <button class="submit-btn" id="btn-save-cal">Create Calendar ✦</button>
   </div>
@@ -982,6 +1091,8 @@ let events=safeGet("cal-events",[]);
 let notes=safeGet("cal-notes",[]);
 let moods=safeGet("cal-moods",{});
 let dayPhotos=safeGet("cal-photos",{});
+let memberPhotos=safeGet("cal-member-photos",{});
+let reactions=safeGet("cal-reactions",{}); // keyed by eventId → {likes:[names], comments:[{id,name,text,ts}]}
 let userName=safeGet("cal-username","");
 let calendars=safeGet("cal-calendars",[
   {id:"personal",name:"Personal",type:"personal",color:"#4a8fa8",visible:true},
@@ -1040,7 +1151,7 @@ function startApp(autoJoinCode){
   // Auto-join if code in URL
   if(autoJoinCode){
     const joined=attemptJoin(autoJoinCode.toUpperCase());
-    if(joined) setTimeout(()=>{showScreen("combined-screen");toast("Joined \""+joined+"\" ✦");burst(document.getElementById("cs-join-btn"));},600);
+    if(joined) setTimeout(()=>{showScreen("combined-screen");toast("Joined \""+joined+"\" ✦");},600);
     else setTimeout(()=>{showScreen("clock-screen");toast("Invite code not found ✦");},600);
     // Clean URL
     history.replaceState({},"",location.pathname);
@@ -1064,28 +1175,18 @@ document.getElementById("ns-name-input").addEventListener("keydown",e=>{if(e.key
 function updateUserUI(){
   const n=userName||"Anonymous";
   const initial=n.charAt(0).toUpperCase()||"?";
-  // identity strip (top of combined screen)
-  const av=document.getElementById("cs-avatar");if(av)av.textContent=initial;
-  const nd=document.getElementById("cs-name-display");if(nd)nd.textContent=n;
-  const sn=document.getElementById("cs-signed-name");if(sn)sn.textContent=n;
-  // drawer user bar
-  const av2=document.getElementById("cs-avatar-lg");if(av2)av2.textContent=initial;
-  const nm2=document.getElementById("cs-name-main");if(nm2)nm2.textContent=n;
   updateClockMood();
 }
 
 /* ═══════════════════════════════════════
    NAME EDIT POPUP
 ═══════════════════════════════════════ */
-document.getElementById("cs-name-edit-btn").addEventListener("click",()=>{
-  document.getElementById("name-edit-input").value=userName||"";
-  showP("name-edit-panel");
-});
 document.getElementById("close-name-edit").addEventListener("click",()=>closeP("name-edit-panel"));
 document.getElementById("btn-save-name-edit").addEventListener("click",()=>{
   const name=document.getElementById("name-edit-input").value.trim();
   userName=name;safeSave("cal-username",userName);updateUserUI();
-  closeP("name-edit-panel");toast("Name updated to \""+name+"\" ✦");renderCombinedScreen();
+  closeP("name-edit-panel");toast("Name updated to \""+name+"\" ✦");
+  if(curScreen==="combined-screen")renderCombinedCalendar();
 });
 
 /* ═══════════════════════════════════════
@@ -1468,78 +1569,222 @@ function saveEvent(){
 }
 
 /* ═══════════════════════════════════════
-   COMBINED SCREEN — full separate calendar
+   PHOTO ALBUM
 ═══════════════════════════════════════ */
+let albumTab="all"; // "all" | "personal" | calId
+
+document.getElementById("btn-album").addEventListener("click",()=>openAlbum("all"));
+document.getElementById("cs-album-btn").addEventListener("click",()=>openAlbum("combined"));
+document.getElementById("close-album").addEventListener("click",()=>closeP("album-panel"));
+
+document.getElementById("lb-close").addEventListener("click",()=>{
+  document.getElementById("album-lightbox").classList.remove("show");
+});
+document.getElementById("album-lightbox").addEventListener("click",e=>{
+  if(e.target===document.getElementById("album-lightbox"))
+    document.getElementById("album-lightbox").classList.remove("show");
+});
+
+function openAlbum(startTab){
+  albumTab=startTab;
+  buildAlbumTabs();
+  buildAlbumGrid();
+  showP("album-panel");
+}
+
+function buildAlbumTabs(){
+  const wrap=document.getElementById("album-tabs");wrap.innerHTML="";
+  const tabs=[
+    {id:"all",label:"All Photos"},
+    {id:"personal",label:"👤 Personal"},
+    ...calendars.filter(c=>c.type==="combined").map(c=>({id:c.id,label:"🔗 "+c.name}))
+  ];
+  tabs.forEach(t=>{
+    const btn=document.createElement("button");
+    btn.className="album-tab"+(albumTab===t.id?" active":"");
+    btn.textContent=t.label;
+    btn.addEventListener("click",()=>{albumTab=t.id;buildAlbumTabs();buildAlbumGrid();});
+    wrap.appendChild(btn);
+  });
+}
+
+function buildAlbumGrid(){
+  const grid=document.getElementById("album-grid");grid.innerHTML="";
+  // Collect all photo entries: {src, date, label, source}
+  const entries=[];
+
+  // Day photos (personal + combined)
+  Object.entries(dayPhotos).forEach(([ds,src])=>{
+    if(!src)return;
+    const d=new Date(ds+"T12:00:00");
+    const label=MN[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+    const evOnDay=events.filter(e=>e.date===ds);
+    const combinedCalIds=calendars.filter(c=>c.type==="combined").map(c=>c.id);
+    const personalCalIds=calendars.filter(c=>c.type==="personal").map(c=>c.id);
+    const hasCombinedEv=evOnDay.some(e=>combinedCalIds.includes(e.calId));
+    const hasPersonalEv=evOnDay.some(e=>personalCalIds.includes(e.calId));
+    // A photo belongs to combined if it was added from the combined screen OR has combined events
+    // We tag both — photos always appear in "All" and show in whichever type they have events for
+    // If no events at all, show in personal (personal day photos)
+    const isCombined=hasCombinedEv;
+    const isPersonal=hasPersonalEv||(!hasCombinedEv); // personal if has personal events OR no events
+    const calIds=[...new Set(evOnDay.map(e=>e.calId).filter(Boolean))];
+    // For combined-screen photos, also include all combined calendar IDs active that day
+    const allRelevantCalIds=[...new Set([...calIds,...(hasCombinedEv?combinedCalIds:[])])];
+    entries.push({src,date:ds,label,source:"Day photo",isPersonal,isCombined,calIds:allRelevantCalIds,sortKey:ds});
+  });
+
+  // Member profile photos — show in combined albums
+  Object.entries(memberPhotos).forEach(([name,src])=>{
+    if(!src)return;
+    entries.push({src,date:null,label:name+"'s photo",source:"Profile",isPersonal:false,isCombined:true,calIds:[],sortKey:"0000-00-00-"+name});
+  });
+
+  // Filter by tab
+  let filtered=entries;
+  if(albumTab==="personal") filtered=entries.filter(e=>e.isPersonal&&e.source!=="Profile");
+  else if(albumTab==="combined") filtered=entries.filter(e=>e.isCombined||e.source==="Profile");
+  else if(albumTab!=="all"){
+    // Specific combined calendar ID
+    const cal=calendars.find(c=>c.id===albumTab);
+    filtered=entries.filter(e=>e.calIds.includes(albumTab)||
+      (e.source==="Profile"&&cal?.members?.includes(e.label.replace("'s photo",""))));
+  }
+
+  // Sort by date desc
+  filtered.sort((a,b)=>(b.sortKey||"").localeCompare(a.sortKey||""));
+
+  if(!filtered.length){
+    grid.innerHTML='<div class="album-empty">No photos yet ✦<br><span style="font-family:var(--font-body);font-size:.68rem;opacity:.5">Add photos by clicking a day on the calendar</span></div>';
+    return;
+  }
+
+  filtered.forEach(entry=>{
+    const cell=document.createElement("div");cell.className="album-cell";
+    const img=document.createElement("img");img.src=entry.src;img.alt=entry.label;
+    img.loading="lazy";
+    const label=document.createElement("div");label.className="album-cell-label";
+    label.innerHTML=`<div class="album-cell-date">${entry.label}</div><div class="album-cell-src">${entry.source}</div>`;
+    cell.appendChild(img);cell.appendChild(label);
+    cell.addEventListener("click",()=>openLightbox(entry.src,entry.label,entry.source));
+    grid.appendChild(cell);
+  });
+}
+
+function openLightbox(src,caption,sub){
+  document.getElementById("lb-img").src=src;
+  document.getElementById("lb-caption").textContent=caption;
+  document.getElementById("lb-sub").textContent=sub;
+  document.getElementById("album-lightbox").classList.add("show");
+}
+
+/* ═══════════════════════════════════════
+   LIKES & COMMENTS (combined events)
+═══════════════════════════════════════ */
+function getReactions(evId){
+  if(!reactions[evId])reactions[evId]={likes:[],comments:[]};
+  return reactions[evId];
+}
+
+function buildEventReactions(evId,container){
+  const r=getReactions(evId);
+  const myName=userName||"Anonymous";
+  const iLiked=r.likes.includes(myName);
+
+  container.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="ev-reactions";
+
+  // Like row
+  const likeRow=document.createElement("div");likeRow.className="ev-like-row";
+  const likeBtn=document.createElement("button");likeBtn.className="ev-like-btn"+(iLiked?" liked":"");
+  likeBtn.innerHTML=`<span>${iLiked?"❤️":"🤍"}</span><span>${r.likes.length||""}</span>`;
+  likeBtn.title=iLiked?"Unlike":"Like";
+  likeBtn.addEventListener("click",e=>{
+    e.stopPropagation();
+    const idx=r.likes.indexOf(myName);
+    if(idx>-1)r.likes.splice(idx,1);else r.likes.push(myName);
+    reactions[evId]=r;safeSave("cal-reactions",reactions);
+    buildEventReactions(evId,container);
+  });
+  const likedBy=document.createElement("div");likedBy.className="ev-liked-by";
+  if(r.likes.length){
+    const names=r.likes.slice(0,3).join(", ")+(r.likes.length>3?" +more":"");
+    likedBy.textContent="❤️ "+names;
+  }
+  likeRow.appendChild(likeBtn);likeRow.appendChild(likedBy);
+  wrap.appendChild(likeRow);
+
+  // Comments
+  if(r.comments.length){
+    const cList=document.createElement("div");cList.className="ev-comments";
+    r.comments.forEach(c=>{
+      const row=document.createElement("div");row.className="ev-comment";
+      const photo=memberPhotos[c.name];
+      const avEl=document.createElement("div");avEl.className="ev-comment-av";
+      const calOfMem=calendars.filter(cc=>cc.type==="combined").find(cc=>cc.members?.includes(c.name));
+      avEl.style.background=calOfMem?calOfMem.color:"var(--accent)";
+      if(photo){const img=document.createElement("img");img.src=photo;avEl.appendChild(img);}
+      else avEl.textContent=c.name.charAt(0).toUpperCase();
+      const body=document.createElement("div");body.className="ev-comment-body";
+      body.innerHTML=`<div class="ev-comment-name">${esc(c.name)}</div><div class="ev-comment-text">${esc(c.text)}</div>`;
+      const isYours=c.name===myName;
+      if(isYours){
+        const del=document.createElement("button");del.className="ev-comment-del";del.textContent="✕";del.title="Delete";
+        del.addEventListener("click",e=>{e.stopPropagation();r.comments=r.comments.filter(x=>x.id!==c.id);reactions[evId]=r;safeSave("cal-reactions",reactions);buildEventReactions(evId,container);});
+        row.appendChild(avEl);row.appendChild(body);row.appendChild(del);
+      } else {row.appendChild(avEl);row.appendChild(body);}
+      cList.appendChild(row);
+    });
+    wrap.appendChild(cList);
+  }
+
+  // Comment input
+  const inputRow=document.createElement("div");inputRow.className="ev-comment-input-row";
+  const inp=document.createElement("input");inp.className="ev-comment-inp";inp.placeholder="Add a comment…";inp.maxLength=200;
+  const send=document.createElement("button");send.className="ev-comment-send";send.innerHTML="➤";send.title="Post comment";
+  const doSend=()=>{
+    const txt=inp.value.trim();if(!txt)return;
+    if(!r.comments)r.comments=[];
+    r.comments.push({id:Date.now(),name:myName,text:txt,ts:Date.now()});
+    reactions[evId]=r;safeSave("cal-reactions",reactions);
+    inp.value="";buildEventReactions(evId,container);
+  };
+  send.addEventListener("click",e=>{e.stopPropagation();doSend();});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.stopPropagation();doSend();}});
+  inputRow.appendChild(inp);inputRow.appendChild(send);
+  wrap.appendChild(inputRow);
+
+  container.appendChild(wrap);
+}
+
 let csViewDate=new Date();
+let csActiveCalId="all"; // "all" or specific combined cal id
 
 document.getElementById("btn-combined").addEventListener("click",()=>{showScreen("combined-screen");closeAllPanels();});
 document.getElementById("cs-back-btn").addEventListener("click",()=>{showScreen("calendar-screen");isCalOpen=true;resetIdleBar();});
 document.getElementById("cs-manage-btn").addEventListener("click",()=>{buildCombinedManagePanel();showP("combined-manage-panel");});
 document.getElementById("cs-add-event-btn").addEventListener("click",()=>{openAddPanel(todayStr(),true);});
-
-// Drawer toggle
-document.getElementById("cs-drawer-handle").addEventListener("click",()=>{
-  document.getElementById("cs-drawer").classList.toggle("open");
+document.getElementById("cs-members-btn").addEventListener("click",()=>{buildMembersPanel();showP("cs-members-panel");});
+document.getElementById("cs-new-cal-action-btn").addEventListener("click",()=>{
+  document.getElementById("nc-name").value="";ncColor=PALETTE[2];
+  document.getElementById("nc-color-row").querySelectorAll(".c-swatch").forEach((s,i)=>s.classList.toggle("sel",i===0));
+  showP("new-combined-panel");
 });
 
 // Month nav
 document.getElementById("cs-btn-prev").addEventListener("click",()=>{csViewDate.setDate(1);csViewDate.setMonth(csViewDate.getMonth()-1);renderCombinedCalendar();burst(document.getElementById("cs-btn-prev"));});
 document.getElementById("cs-btn-next").addEventListener("click",()=>{csViewDate.setDate(1);csViewDate.setMonth(csViewDate.getMonth()+1);renderCombinedCalendar();burst(document.getElementById("cs-btn-next"));});
+document.getElementById("cs-btn-today").addEventListener("click",()=>{csViewDate=new Date();renderCombinedCalendar();toast("Back to today ✦");});
 
-// Name edit buttons (both in identity strip and drawer)
-function openNameEdit(){
-  document.getElementById("name-edit-input").value=userName||"";
-  showP("name-edit-panel");
-}
-document.getElementById("cs-name-edit-btn").addEventListener("click",openNameEdit);
-document.getElementById("cs-name-edit-btn2").addEventListener("click",openNameEdit);
-document.getElementById("close-name-edit").addEventListener("click",()=>closeP("name-edit-panel"));
-document.getElementById("btn-save-name-edit").addEventListener("click",()=>{
-  const name=document.getElementById("name-edit-input").value.trim();
-  userName=name;safeSave("cal-username",userName);updateUserUI();
-  closeP("name-edit-panel");toast("Name updated to \""+name+"\" ✦");
-  if(curScreen==="combined-screen")renderCombinedCalendar();
-});
-
-// Join from drawer join row
-document.getElementById("cs-join-btn").addEventListener("click",()=>{
-  const raw=document.getElementById("cs-join-input").value.trim();
-  const code=extractCode(raw);
-  if(!code){toast("Enter a code ✦");return;}
-  const name=attemptJoin(code);
-  if(name){document.getElementById("cs-join-input").value="";renderCombinedCalendar();renderCombinedCards();toast("Joined \""+name+"\" ✦");burst(document.getElementById("cs-join-btn"));}
-  else toast("Code not found ✦");
-});
 // Join from manage panel
 document.getElementById("manage-join-btn").addEventListener("click",()=>{
   const raw=document.getElementById("manage-join-input").value.trim();
   const code=extractCode(raw);
   if(!code){toast("Enter a code ✦");return;}
   const name=attemptJoin(code);
-  if(name){document.getElementById("manage-join-input").value="";buildCombinedManagePanel();renderCombinedCalendar();renderCombinedCards();toast("Joined \""+name+"\" ✦");burst(document.getElementById("manage-join-btn"));}
+  if(name){document.getElementById("manage-join-input").value="";buildCombinedManagePanel();renderCombinedCalendar();toast("Joined \""+name+"\" ✦");burst(document.getElementById("manage-join-btn"));}
   else toast("Code not found ✦");
 });
-
-// New combined calendar
-document.getElementById("cs-new-cal-btn").addEventListener("click",()=>{
-  document.getElementById("nc-name").value="";ncColor=PALETTE[2];
-  document.getElementById("nc-color-row").querySelectorAll(".c-swatch").forEach((s,i)=>s.classList.toggle("sel",i===0));
-  showP("new-combined-panel");
-});
-document.getElementById("close-new-combined").addEventListener("click",()=>closeP("new-combined-panel"));
-document.getElementById("btn-create-combined").addEventListener("click",()=>{
-  const name=document.getElementById("nc-name").value.trim();
-  if(!name){toast("Enter a calendar name ✦");return;}
-  const code=genInviteCode(name);
-  const myName=userName||"You";
-  const newCal={id:"cal_"+Date.now(),name,type:"combined",color:ncColor,visible:true,inviteCode:code,members:[myName]};
-  calendars.push(newCal);safeSave("cal-calendars",calendars);
-  closeP("new-combined-panel");renderCombinedCalendar();renderCombinedCards();
-  toast("\""+name+"\" created ✦");burst(document.getElementById("btn-create-combined"));
-});
-
-// Combined manage panel close
-document.getElementById("close-combined-manage").addEventListener("click",()=>closeP("combined-manage-panel"));
 
 // Combined day panel close
 document.getElementById("cs-dp-close").addEventListener("click",()=>{
@@ -1550,6 +1795,74 @@ document.getElementById("cs-day-panel-overlay").addEventListener("click",()=>{
   document.getElementById("cs-day-panel").classList.remove("show");
   document.getElementById("cs-day-panel-overlay").classList.remove("show");
 });
+
+// ── Combined day-panel: dedicated photo upload ──
+// All three triggers open the same dedicated input
+document.getElementById("cs-dp-photo-placeholder").addEventListener("click", () => {
+  document.getElementById("cs-dp-photo-input").click();
+});
+document.getElementById("cs-dp-photo-change").addEventListener("click", () => {
+  document.getElementById("cs-dp-photo-input").click();
+});
+document.getElementById("cs-dp-photo-input").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const ds = csDayPanelDate; if (!ds) return;
+    dayPhotos[ds] = ev.target.result;
+    safeSave("cal-photos", dayPhotos);
+    // Update the photo header immediately
+    const img = document.getElementById("cs-dp-photo-img");
+    img.src = ev.target.result;
+    img.classList.add("loaded");
+    document.getElementById("cs-dp-photo-placeholder").style.display = "none";
+    document.getElementById("cs-dp-photo-change").style.display = "block";
+    // Refresh calendar so the 📷 indicator appears on the cell
+    renderCombinedCalendar();
+    toast("Photo saved ✦");
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+let csDayPanelDate=null,csDayPanelContext=null;
+
+// Name edit buttons
+function openNameEdit(){
+  document.getElementById("name-edit-input").value=userName||"";
+  showP("name-edit-panel");
+}
+document.getElementById("close-name-edit").addEventListener("click",()=>closeP("name-edit-panel"));
+document.getElementById("btn-save-name-edit").addEventListener("click",()=>{
+  const name=document.getElementById("name-edit-input").value.trim();
+  userName=name;safeSave("cal-username",userName);updateUserUI();
+  closeP("name-edit-panel");toast("Name updated to \""+name+"\" ✦");
+  if(curScreen==="combined-screen")renderCombinedCalendar();
+});
+
+// Members panel
+document.getElementById("close-cs-members").addEventListener("click",()=>closeP("cs-members-panel"));
+document.getElementById("cs-members-save-name").addEventListener("click",()=>{
+  const name=document.getElementById("cs-members-name-input").value.trim();
+  if(!name){toast("Enter a name ✦");return;}
+  userName=name;safeSave("cal-username",userName);updateUserUI();
+  buildMembersPanel();renderCombinedCalendar();toast("Name saved ✦");
+});
+
+// New combined calendar
+document.getElementById("close-new-combined").addEventListener("click",()=>closeP("new-combined-panel"));
+document.getElementById("btn-create-combined").addEventListener("click",()=>{
+  const name=document.getElementById("nc-name").value.trim();
+  if(!name){toast("Enter a calendar name ✦");return;}
+  const code=genInviteCode(name);
+  const myName=userName||"You";
+  const newCal={id:"cal_"+Date.now(),name,type:"combined",color:ncColor,visible:true,inviteCode:code,members:[myName]};
+  calendars.push(newCal);safeSave("cal-calendars",calendars);
+  closeP("new-combined-panel");renderCombinedCalendar();
+  toast("\""+name+"\" created ✦");burst(document.getElementById("btn-create-combined"));
+});
+
+// Combined manage panel close
+document.getElementById("close-combined-manage").addEventListener("click",()=>closeP("combined-manage-panel"));
 
 /* Extract invite code from a raw string — handles full URLs like ?join=XXXX or bare codes */
 function extractCode(raw){
@@ -1577,28 +1890,41 @@ function genInviteCode(name){
   return name.replace(/\s+/g,"").toUpperCase().substring(0,4)+"-"+Math.random().toString(36).substring(2,6).toUpperCase();
 }
 
-/* Render combined calendar month grid — shows all combined calendar events */
+/* Render combined calendar month grid — mirrors renderCalendar exactly */
 function renderCombinedCalendar(){
   updateUserUI();
   const td=THEMES.find(t=>t.id===theme)||THEMES[0];
   const mo=csViewDate.getMonth(),yr=csViewDate.getFullYear();
   document.getElementById("cs-month-label").textContent=MN[mo];
   document.getElementById("cs-year-label").textContent=yr;
+  document.getElementById("cs-month-banner").textContent="✦  "+td.months[mo]+"  ✦";
 
-  // Combined calendar title — show which calendars
-  const cals=calendars.filter(c=>c.type==="combined");
-  if(cals.length===0){
-    document.getElementById("cs-cal-title").textContent="Combined ✦";
-    document.getElementById("cs-cal-subtitle").textContent="No shared calendars yet";
-  } else if(cals.length===1){
-    document.getElementById("cs-cal-title").textContent=cals[0].name+" ✦";
-    document.getElementById("cs-cal-subtitle").textContent=cals[0].members?.join(", ")||"Shared";
-  } else {
-    document.getElementById("cs-cal-title").textContent="Combined ✦";
-    document.getElementById("cs-cal-subtitle").textContent=cals.length+" shared calendars";
+  // Rebuild calendar tabs
+  const tabWrap=document.getElementById("cs-cal-tabs");
+  if(tabWrap){
+    tabWrap.innerHTML="";
+    const allBtn=document.createElement("button");allBtn.className="section-tab"+(csActiveCalId==="all"?" active":"");
+    allBtn.innerHTML='<span class="section-tab-dot" style="background:var(--accent)"></span>All';
+    allBtn.addEventListener("click",()=>{csActiveCalId="all";renderCombinedCalendar();});
+    tabWrap.appendChild(allBtn);
+    calendars.filter(c=>c.type==="combined").forEach(cal=>{
+      const t=document.createElement("button");t.className="section-tab"+(csActiveCalId===cal.id?" active":"");
+      t.innerHTML=`<span class="section-tab-dot" style="background:${cal.color}"></span>🔗 ${esc(cal.name)}`;
+      t.addEventListener("click",()=>{csActiveCalId=cal.id;renderCombinedCalendar();});
+      tabWrap.appendChild(t);
+    });
+    const addBtn=document.createElement("button");addBtn.className="add-cal-inline";addBtn.textContent="+ Add";
+    addBtn.addEventListener("click",()=>{
+      document.getElementById("nc-name").value="";ncColor=PALETTE[2];
+      document.getElementById("nc-color-row").querySelectorAll(".c-swatch").forEach((s,i)=>s.classList.toggle("sel",i===0));
+      showP("new-combined-panel");
+    });
+    tabWrap.appendChild(addBtn);
   }
 
-  const combinedIds=cals.map(c=>c.id);
+  const combinedCals=calendars.filter(c=>c.type==="combined");
+  const combinedIds=csActiveCalId==="all"?combinedCals.map(c=>c.id):[csActiveCalId];
+
   const container=document.getElementById("cs-cal-days");container.innerHTML="";
   const firstWD=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate(),dimPrev=new Date(yr,mo,0).getDate(),today=new Date();
   const total=Math.ceil((firstWD+dim)/7)*7;
@@ -1613,75 +1939,165 @@ function renderCombinedCalendar(){
     const dayEvs=events.filter(e=>e.date===ds&&combinedIds.includes(e.calId));
     const dayHols=cur?getHolsForDate(cYr,cMo,day):[];
     const dayMood=moods[ds];
+    const hasPhoto=!!dayPhotos[ds];
+    const hasContent=dayEvs.length>0||dayHols.length>0;
+
+    // Unique members who have events this day
+    const memberNamesOnDay=[...new Set(dayEvs.filter(e=>e.nameLabel).map(e=>e.nameLabel))];
 
     const cell=document.createElement("div");
-    cell.className="cal-day"+(isToday?" today":"")+(!cur?" other-month":"");
+    cell.className="cal-day"+(isToday?" today":"")+(!cur?" other-month":"")+(hasPhoto?" has-photo":"");
     cell.dataset.date=ds;
 
     const num=document.createElement("div");num.className="d-num";num.textContent=day;cell.appendChild(num);
-    if(dayMood!=null&&MOODS[dayMood]){const md=document.createElement("div");md.className="d-mood";md.textContent=MOODS[dayMood].e;cell.appendChild(md);}
-    if(dayHols.length&&cur){const hb=document.createElement("div");hb.className="d-holiday-badge";hb.textContent=dayHols[0][3];hb.title=dayHols[0][2];cell.appendChild(hb);}
+    if(dayMood!=null&&MOODS[dayMood]){const md=document.createElement("div");md.className="d-mood";md.textContent=MOODS[dayMood].e;md.title=MOODS[dayMood].l;cell.appendChild(md);}
+    if(dayHols.length&&cur){const hb=document.createElement("div");hb.className="d-holiday-badge"+(dayMood!=null?" d-has-mood":"");hb.textContent=dayHols[0][3];hb.title=dayHols[0][2];cell.appendChild(hb);}
 
-    if(dayEvs.length>0){
+    if(hasContent){
       const dots=document.createElement("div");dots.className="d-dots";
+      dayHols.forEach(h=>{const d=document.createElement("div");d.className="d-dot";d.style.background="rgba(220,180,0,.8)";d.style.border="1.5px solid rgba(255,215,0,.7)";d.title=h[2];dots.appendChild(d);});
       dayEvs.forEach(ev=>{
         const cal=calendars.find(c=>c.id===ev.calId);
         const col=ev.color||(cal?cal.color:"var(--accent)");
-        const d=document.createElement("div");d.className="d-dot";d.style.background=col;
-        d.title=(ev.nameLabel?ev.nameLabel+": ":"")+ev.title;
+        const d=document.createElement("div");d.className="d-dot";d.style.background=col;d.title=(ev.nameLabel?ev.nameLabel+": ":"")+ev.title;
         dots.appendChild(d);
       });
       cell.appendChild(dots);
-
       const labels=document.createElement("div");labels.className="d-labels";
-      dayEvs.slice(0,2).forEach(ev=>{
-        const cal=calendars.find(c=>c.id===ev.calId);
-        const col=ev.color||(cal?cal.color:"var(--accent)");
-        const chip=document.createElement("div");chip.className="ev-chip combined-tag";chip.style.background=col;
-        chip.textContent=(ev.nameLabel?"["+ev.nameLabel+"] ":"")+ev.title;
+      const allItems=[...dayHols.map(h=>({isH:true,...h})),...dayEvs];
+      allItems.slice(0,2).forEach(item=>{
+        const chip=document.createElement("div");
+        if(item.isH){chip.className="ev-chip holiday-chip";chip.textContent=item[3]+" "+item[2];}
+        else{
+          const cal=calendars.find(c=>c.id===item.calId);
+          chip.className="ev-chip combined-tag";
+          chip.style.background=item.color||(cal?cal.color:"var(--accent)");
+          chip.textContent=(item.nameLabel?"["+item.nameLabel+"] ":"")+item.title;
+        }
         labels.appendChild(chip);
       });
-      if(dayEvs.length>2){const more=document.createElement("div");more.className="ev-more";more.textContent="+"+(dayEvs.length-2)+" more";labels.appendChild(more);}
+      if(allItems.length>2){const more=document.createElement("div");more.className="ev-more";more.textContent="+"+(allItems.length-2)+" more";labels.appendChild(more);}
       cell.appendChild(labels);
     }
 
-    // Click opens the combined day panel
-    cell.addEventListener("click",()=>{
-      if(cur)openCombinedDayPanel(ds);
-    });
+    // Member photo avatars at bottom of cell
+    if(memberNamesOnDay.length>0&&cur){
+      const avRow=document.createElement("div");avRow.className="d-member-avatars";
+      memberNamesOnDay.slice(0,4).forEach(name=>{
+        const photo=memberPhotos[name];
+        if(photo){
+          const img=document.createElement("img");img.className="d-member-av";img.src=photo;img.title=name;
+          avRow.appendChild(img);
+        } else {
+          const init=document.createElement("div");init.className="d-member-av-init";init.textContent=name.charAt(0).toUpperCase();init.title=name;
+          const cal=calendars.filter(c=>c.type==="combined").find(c=>c.members?.includes(name));
+          if(cal)init.style.background=cal.color;
+          avRow.appendChild(init);
+        }
+      });
+      cell.appendChild(avRow);
+    }
+
+    cell.addEventListener("mouseenter",ev=>showTip(ev,ds,dayEvs,dayHols,dayMood));
+    cell.addEventListener("mouseleave",startHideTip);
+    cell.addEventListener("click",()=>{if(cur){hideTooltip();openCombinedDayPanel(ds);}});
     container.appendChild(cell);
   }
-
-  // Also refresh the cards in the drawer
-  renderCombinedCards();
 }
 
 function openCombinedDayPanel(ds){
+  csDayPanelDate=ds;
   const d=new Date(ds+"T12:00:00");
   document.getElementById("cs-dp-date-title").textContent=MN[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+
+  // ── Day photo ──
+  const img=document.getElementById("cs-dp-photo-img");
+  const placeholder=document.getElementById("cs-dp-photo-placeholder");
+  const changeBtn=document.getElementById("cs-dp-photo-change");
+  const photo=dayPhotos[ds];
+  if(photo){
+    img.src=photo; img.classList.add("loaded");
+    placeholder.style.display="none"; changeBtn.style.display="block";
+  } else {
+    img.src=""; img.classList.remove("loaded");
+    placeholder.style.display="flex"; changeBtn.style.display="none";
+  }
+
+  // Member photo avatars row
   const combinedIds=calendars.filter(c=>c.type==="combined").map(c=>c.id);
   const dayEvs=events.filter(e=>e.date===ds&&combinedIds.includes(e.calId)).sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
-  const list=document.getElementById("cs-dp-ev-list");list.innerHTML="";
   const myName=userName||"";
+
+  // Gather all members across all combined cals on this day
+  const allMembers=[...new Set(calendars.filter(c=>c.type==="combined").flatMap(c=>c.members||[]))];
+  const friendsRow=document.getElementById("cs-dp-friends-row");friendsRow.innerHTML="";
+  allMembers.forEach(name=>{
+    const isYou=name===myName;
+    const photo=memberPhotos[name];
+    const item=document.createElement("div");item.className="cs-member-photo-item";
+    item.title=isYou?"Click to upload your profile photo":name;
+    let avEl;
+    if(photo){
+      avEl=document.createElement("img");avEl.className="cs-member-photo-av"+(isYou?" can-upload":"");avEl.src=photo;
+    } else {
+      avEl=document.createElement("div");avEl.className="cs-member-photo-av-init"+(isYou?" can-upload":"");avEl.textContent=name.charAt(0).toUpperCase();
+      const cal=calendars.filter(c=>c.type==="combined").find(c=>c.members?.includes(name));
+      if(cal)avEl.style.background=cal.color;
+    }
+    if(isYou){
+      avEl.addEventListener("click",()=>{
+        // Use a one-time onchange so this never conflicts with the day-photo input
+        const inp=document.getElementById("cs-member-photo-input");
+        inp.onchange=e=>{
+          const file=e.target.files[0];if(!file)return;
+          const r=new FileReader();
+          r.onload=ev2=>{memberPhotos[name]=ev2.target.result;safeSave("cal-member-photos",memberPhotos);openCombinedDayPanel(csDayPanelDate);toast("Photo updated ✦");};
+          r.readAsDataURL(file);inp.value="";inp.onchange=null;
+        };
+        inp.click();
+      });
+    }
+    const nameEl=document.createElement("div");nameEl.className="cs-member-photo-name";nameEl.textContent=name;
+    if(isYou){const youEl=document.createElement("div");youEl.className="cs-member-photo-you";youEl.textContent="(you)";item.appendChild(avEl);item.appendChild(nameEl);item.appendChild(youEl);}
+    else{item.appendChild(avEl);item.appendChild(nameEl);}
+    friendsRow.appendChild(item);
+  });
+  if(!allMembers.length)document.getElementById("cs-dp-friends-label").style.display="none";
+  else document.getElementById("cs-dp-friends-label").style.display="";
+
+  // Events list
+  const list=document.getElementById("cs-dp-ev-list");list.innerHTML="";
   if(!dayEvs.length){
-    list.innerHTML='<div class="cs-no-events" style="margin:10px 0">No events on this day ✦</div>';
+    list.innerHTML='<p style="font-family:var(--font-body);font-size:.7rem;opacity:.3;padding:4px 0;font-style:italic;text-align:center">No events — add one ✦</p>';
   } else {
     dayEvs.forEach(ev=>{
       const cal=calendars.find(c=>c.id===ev.calId);
       const col=ev.color||(cal?cal.color:"var(--accent)");
       const isYouEv=ev.nameLabel&&ev.nameLabel===myName;
-      const item=document.createElement("div");item.className="cs-ev-item";
-      item.innerHTML=`<div class="cs-ev-dot" style="background:${col}"></div>
-        <div class="cs-ev-info">
-          <div class="cs-ev-title">${esc(ev.title)}</div>
-          <div class="cs-ev-meta">${ev.time?fmtTime(ev.time)+" · ":""}${esc(cal?.name||"Combined")}</div>
+      const item=document.createElement("div");item.className="dp-ev-item combined-event";item.style.borderLeftColor=col;
+      // Show member photo inline
+      const memberPhoto=ev.nameLabel?memberPhotos[ev.nameLabel]:null;
+      const avatarHtml=ev.nameLabel?(memberPhoto
+        ?`<img src="${memberPhoto}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid ${col}">`
+        :`<div style="width:20px;height:20px;border-radius:50%;background:${col};display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;flex-shrink:0;font-family:var(--font-display);font-weight:700">${ev.nameLabel.charAt(0).toUpperCase()}</div>`
+      ):"";
+      item.innerHTML=`<div class="dp-ev-dot" style="background:${col}"></div>
+        ${avatarHtml}
+        <div class="dp-ev-info">
+          <div class="dp-ev-name">${esc(ev.title)}${ev.nameLabel?`<span style="opacity:.55;font-size:.8em;margin-left:5px">[${esc(ev.nameLabel)}]</span>`:""}${isYouEv?` <span style="opacity:.5;font-size:.7em">(you)</span>`:""}</div>
+          <div class="dp-ev-meta">${ev.time?fmtTime(ev.time)+" · ":""}${esc(cal?.name||"Combined")}</div>
         </div>
-        ${ev.nameLabel?`<span class="cs-ev-name-badge${isYouEv?" is-you":""}">${esc(ev.nameLabel)}</span>`:""}
-        <button class="cs-ev-del">✕</button>`;
-      item.querySelector(".cs-ev-del").addEventListener("click",e=>{e.stopPropagation();deleteEvent(ev.id);openCombinedDayPanel(ds);renderCombinedCalendar();});
+        <button class="dp-ev-del" title="Remove event">✕</button>`;
+      item.querySelector(".dp-ev-del").addEventListener("click",e=>{e.stopPropagation();deleteEvent(ev.id);openCombinedDayPanel(ds);renderCombinedCalendar();});
+      // Reactions (likes + comments) live below each event
       list.appendChild(item);
+      const reactContainer=document.createElement("div");
+      reactContainer.style.cssText="padding:0 6px 4px;margin-top:-3px";
+      buildEventReactions(ev.id,reactContainer);
+      list.appendChild(reactContainer);
     });
   }
+
   document.getElementById("cs-dp-add-btn").onclick=()=>{
     document.getElementById("cs-day-panel").classList.remove("show");
     document.getElementById("cs-day-panel-overlay").classList.remove("show");
@@ -1691,7 +2107,123 @@ function openCombinedDayPanel(ds){
   document.getElementById("cs-day-panel-overlay").classList.add("show");
 }
 
-/* Calendar cards in the drawer */
+/* Members panel — per-calendar: rename, members with host remove, photo upload */
+function buildMembersPanel(){
+  const myName=userName||"";
+  document.getElementById("cs-members-name-input").value=myName;
+  const body=document.getElementById("cs-members-panel-body");body.innerHTML="";
+  const cals=calendars.filter(c=>c.type==="combined");
+  if(!cals.length){
+    body.innerHTML='<p style="font-family:var(--font-body);font-size:.76rem;opacity:.35;font-style:italic;text-align:center;padding:12px 0">No combined calendars yet ✦<br>Create one with + Calendar</p>';return;
+  }
+  cals.forEach(cal=>{
+    if(!cal.members)cal.members=[];
+    const isHost=!myName||(cal.members.length>0&&cal.members[0]===myName);
+
+    // Card wrapper
+    const card=document.createElement("div");
+    card.style.cssText="border:1px solid rgba(128,128,128,.12);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:rgba(240,247,250,.4)";
+
+    // Calendar name row with inline rename for host
+    const nameRow=document.createElement("div");
+    nameRow.style.cssText="display:flex;align-items:center;gap:8px;margin-bottom:10px";
+    const dot=document.createElement("div");dot.style.cssText=`width:10px;height:10px;border-radius:50%;background:${cal.color};flex-shrink:0`;
+    nameRow.appendChild(dot);
+    if(isHost){
+      const nameInp=document.createElement("input");nameInp.className="f-input";nameInp.value=cal.name;
+      nameInp.style.cssText="flex:1;padding:4px 8px;font-size:.8rem;height:auto";
+      nameInp.placeholder="Calendar name...";
+      const renameBtn=document.createElement("button");renameBtn.className="action-btn";renameBtn.textContent="Rename";renameBtn.style.cssText="padding:4px 9px;font-size:.55rem";
+      renameBtn.addEventListener("click",()=>{
+        const newName=nameInp.value.trim();
+        if(!newName){toast("Enter a name ✦");return;}
+        cal.name=newName;safeSave("cal-calendars",calendars);
+        renderCombinedCalendar();toast("Renamed to \""+newName+"\" ✦");
+      });
+      const badge=document.createElement("span");badge.style.cssText="font-family:var(--font-body);font-size:.52rem;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:rgba(200,130,10,.12);color:#c8820a;flex-shrink:0";
+      badge.textContent="👑 Host";
+      nameRow.appendChild(nameInp);nameRow.appendChild(renameBtn);nameRow.appendChild(badge);
+    } else {
+      const calNameEl=document.createElement("div");calNameEl.style.cssText="font-family:var(--font-display);font-size:1rem;font-style:italic;color:var(--text);flex:1";calNameEl.textContent=cal.name;
+      const badge=document.createElement("span");badge.style.cssText="font-family:var(--font-body);font-size:.52rem;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:rgba(74,143,168,.12);color:var(--accent);flex-shrink:0";badge.textContent="🔗 Member";
+      nameRow.appendChild(calNameEl);nameRow.appendChild(badge);
+    }
+    card.appendChild(nameRow);
+
+    // Members section label
+    const memLabel=document.createElement("div");
+    memLabel.style.cssText="font-family:var(--font-body);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);opacity:.65;margin-bottom:7px";
+    memLabel.textContent=`Members (${cal.members.length})${isHost?" — click a member to remove":""}`;
+    card.appendChild(memLabel);
+
+    // Member avatars + names
+    const memRow=document.createElement("div");memRow.style.cssText="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:4px";
+    cal.members.forEach((name,idx)=>{
+      const isYou=name===myName;
+      const isHostMem=idx===0;
+      const photo=memberPhotos[name];
+
+      const item=document.createElement("div");
+      item.style.cssText="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;cursor:"+(isYou||isHost&&!isHostMem?"pointer":"default");
+
+      // Avatar
+      let avEl;
+      if(photo){
+        avEl=document.createElement("img");avEl.src=photo;
+        avEl.style.cssText=`width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid ${isYou?"var(--accent)":cal.color};display:block`;
+      } else {
+        avEl=document.createElement("div");
+        avEl.textContent=name.charAt(0).toUpperCase();
+        avEl.style.cssText=`width:44px;height:44px;border-radius:50%;background:${cal.color};display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;font-family:var(--font-display);font-weight:700;border:2px solid ${isYou?"var(--accent)":cal.color}`;
+      }
+
+      // You = tap to upload photo
+      if(isYou){
+        avEl.title="Tap to upload your photo";
+        avEl.style.boxShadow="0 0 0 2px rgba(74,143,168,.35)";
+        avEl.addEventListener("click",()=>{
+          const inp=document.getElementById("cs-member-photo-input");
+          inp.onchange=e=>{
+            const file=e.target.files[0];if(!file)return;
+            const reader=new FileReader();
+            reader.onload=ev2=>{memberPhotos[name]=ev2.target.result;safeSave("cal-member-photos",memberPhotos);buildMembersPanel();renderCombinedCalendar();toast("Photo updated ✦");};
+            reader.readAsDataURL(file);inp.value="";inp.onchange=null;
+          };
+          inp.click();
+        });
+      }
+
+      // Host can click non-host member to remove
+      if(isHost&&!isHostMem){
+        item.title="Click to remove "+name;
+        // Red X badge on hover
+        const xBadge=document.createElement("div");
+        xBadge.style.cssText="position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#e05050;color:#fff;font-size:.55rem;display:flex;align-items:center;justify-content:center;font-weight:700;opacity:0;transition:opacity .18s;pointer-events:none";
+        xBadge.textContent="✕";
+        item.appendChild(xBadge);
+        item.addEventListener("mouseenter",()=>xBadge.style.opacity="1");
+        item.addEventListener("mouseleave",()=>xBadge.style.opacity="0");
+        item.addEventListener("click",()=>{
+          if(!confirm("Remove \""+name+"\" from \""+cal.name+"\"?"))return;
+          cal.members.splice(idx,1);
+          events=events.filter(e=>!(e.calId===cal.id&&e.nameLabel===name));
+          safeSave("cal-calendars",calendars);safeSave("cal-events",events);
+          buildMembersPanel();renderCombinedCalendar();renderCalendar();
+          toast("\""+name+"\" removed ✦");
+        });
+      }
+
+      const nameEl=document.createElement("div");
+      nameEl.style.cssText="font-family:var(--font-body);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text);opacity:.7;text-align:center;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+      nameEl.textContent=name+(isHostMem?" 👑":"")+(isYou?" (you)":"");
+
+      item.appendChild(avEl);item.appendChild(nameEl);
+      memRow.appendChild(item);
+    });
+    card.appendChild(memRow);
+    body.appendChild(card);
+  });
+}
 function renderCombinedCards(){
   const wrap=document.getElementById("cs-cals-wrap");wrap.innerHTML="";
   const cals=calendars.filter(c=>c.type==="combined");
@@ -1705,12 +2237,16 @@ function renderCombinedCards(){
   cals.forEach(cal=>{
     if(!cal.members)cal.members=[];
     if(myName&&!cal.members.includes(myName)){cal.members.push(myName);safeSave("cal-calendars",calendars);}
+    // Host = first member (creator)
+    const isHost=!myName||(cal.members.length>0&&cal.members[0]===myName);
     const calEvs=events.filter(e=>e.calId===cal.id).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
 
     const card=document.createElement("div");card.className="cs-cal-card";
     // Header
     const hdr=document.createElement("div");hdr.className="cs-cal-card-header";
-    hdr.innerHTML=`<div class="cs-cal-dot" style="background:${cal.color}"></div><div class="cs-cal-name">${esc(cal.name)}</div><span class="cs-cal-badge">🔗 Combined</span>`;
+    hdr.innerHTML=`<div class="cs-cal-dot" style="background:${cal.color}"></div>
+      <div class="cs-cal-name">${esc(cal.name)}</div>
+      <span class="cs-cal-badge">${isHost?"👑 Host":"🔗 Member"}</span>`;
     card.appendChild(hdr);
     // Body
     const body=document.createElement("div");body.className="cs-cal-body";
@@ -1725,17 +2261,28 @@ function renderCombinedCards(){
     body.appendChild(inv);
     // Members
     const memSec=document.createElement("div");memSec.className="cs-members-section";
-    const memLbl=document.createElement("div");memLbl.className="cs-members-label";memLbl.textContent=`Members (${cal.members.length})`;
+    const memLbl=document.createElement("div");memLbl.className="cs-members-label";
+    memLbl.textContent=`Members (${cal.members.length})${isHost?" — tap ✕ to remove":""}`;
     memSec.appendChild(memLbl);
     const memList=document.createElement("div");memList.className="cs-members-list";
     cal.members.forEach((m,idx)=>{
       const isYou=m===myName||(idx===0&&!myName);
+      const isHostMember=idx===0;
       const chip=document.createElement("span");chip.className="cs-member-chip"+(isYou?" is-you":"");
       const av=document.createElement("div");av.className="cs-member-avatar";av.textContent=m.charAt(0).toUpperCase()||"?";av.style.background=cal.color;
-      chip.appendChild(av);chip.appendChild(document.createTextNode(m+(isYou?" (you)":"")));
-      if(!isYou){
-        const del=document.createElement("button");del.className="cs-member-del";del.textContent="✕";del.title="Remove";
-        del.addEventListener("click",e=>{e.stopPropagation();cal.members.splice(idx,1);safeSave("cal-calendars",calendars);renderCombinedCards();});
+      chip.appendChild(av);
+      chip.appendChild(document.createTextNode(m+(isHostMember?" 👑":"")+(isYou?" (you)":"")));
+      // Host can remove any non-host member; can't remove self (host)
+      if(isHost&&!isHostMember){
+        const del=document.createElement("button");del.className="cs-member-del";del.textContent="✕";del.title="Remove "+m;
+        del.addEventListener("click",e=>{
+          e.stopPropagation();
+          if(!confirm("Remove \""+m+"\" from \""+cal.name+"\"?"))return;
+          cal.members.splice(idx,1);
+          safeSave("cal-calendars",calendars);
+          renderCombinedCalendar();
+          toast("\""+m+"\" removed ✦");
+        });
         chip.appendChild(del);
       }
       memList.appendChild(chip);
@@ -1757,7 +2304,7 @@ function renderCombinedCards(){
         <div class="cs-ev-meta">${MN[d.getMonth()].substring(0,3)} ${d.getDate()}${ev.time?" · "+fmtTime(ev.time):""}</div></div>
         ${ev.nameLabel?`<span class="cs-ev-name-badge${isYouEv?" is-you":""}">${esc(ev.nameLabel)}</span>`:""}
         <button class="cs-ev-del">✕</button>`;
-      item.querySelector(".cs-ev-del").addEventListener("click",e=>{e.stopPropagation();deleteEvent(ev.id);renderCombinedCalendar();renderCombinedCards();});
+      item.querySelector(".cs-ev-del").addEventListener("click",e=>{e.stopPropagation();deleteEvent(ev.id);renderCombinedCalendar();});
       evList.appendChild(item);
     });
     evSec.appendChild(evList);
@@ -1765,42 +2312,122 @@ function renderCombinedCards(){
     addBtn.addEventListener("click",()=>{openAddPanel(todayStr(),true);setTimeout(()=>{document.getElementById("ev-cal-select").value=cal.id;updateCalSelectUI();},50);});
     evSec.appendChild(addBtn);
     body.appendChild(evSec);
-    // Delete
-    const delRow=document.createElement("div");delRow.style.cssText="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:flex-end";
-    const delBtn=document.createElement("button");delBtn.className="cs-action-btn danger";delBtn.textContent="Delete Calendar";
-    delBtn.addEventListener("click",()=>{
-      if(!confirm("Delete \""+cal.name+"\" and all its events?"))return;
-      calendars=calendars.filter(c=>c.id!==cal.id);events=events.filter(e=>e.calId!==cal.id);
-      safeSave("cal-calendars",calendars);safeSave("cal-events",events);
-      renderCombinedCalendar();renderCalendar();renderIdleEvents();toast("Deleted ✦");
-    });
-    delRow.appendChild(delBtn);body.appendChild(delRow);
+    // Footer row: host sees Delete, member sees Leave
+    const footerRow=document.createElement("div");
+    footerRow.style.cssText="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:flex-end;gap:8px";
+    if(isHost){
+      const delBtn=document.createElement("button");delBtn.className="cs-action-btn danger";delBtn.textContent="🗑 Delete Calendar";
+      delBtn.addEventListener("click",()=>{
+        if(!confirm("Delete \""+cal.name+"\" and all its events? This cannot be undone."))return;
+        calendars=calendars.filter(c=>c.id!==cal.id);events=events.filter(e=>e.calId!==cal.id);
+        safeSave("cal-calendars",calendars);safeSave("cal-events",events);
+        renderCombinedCalendar();renderCalendar();renderIdleEvents();toast("\""+cal.name+"\" deleted ✦");
+      });
+      footerRow.appendChild(delBtn);
+    } else {
+      const leaveBtn=document.createElement("button");leaveBtn.className="cs-action-btn danger";leaveBtn.textContent="↩ Leave Calendar";
+      leaveBtn.addEventListener("click",()=>{
+        if(!confirm("Leave \""+cal.name+"\"? You can rejoin with the invite code."))return;
+        const idx=cal.members.indexOf(myName);
+        if(idx>-1)cal.members.splice(idx,1);
+        // Remove this user's events from this calendar
+        events=events.filter(e=>!(e.calId===cal.id&&e.nameLabel===myName));
+        safeSave("cal-calendars",calendars);safeSave("cal-events",events);
+        renderCombinedCalendar();renderCalendar();renderIdleEvents();
+        toast("Left \""+cal.name+"\" ✦");
+      });
+      footerRow.appendChild(leaveBtn);
+    }
+    body.appendChild(footerRow);
     card.appendChild(body);wrap.appendChild(card);
   });
 }
 
-/* Manage panel (full list with share) */
+/* Manage panel (full list with share, host controls, leave) */
 function buildCombinedManagePanel(){
   const container=document.getElementById("combined-manage-list");container.innerHTML="";
   const cals=calendars.filter(c=>c.type==="combined");
+  const myName=userName||"";
   if(!cals.length){
     container.innerHTML='<div style="text-align:center;padding:20px;font-family:var(--font-body);font-size:.76rem;opacity:.35;font-style:italic">No combined calendars yet.<br>Create one from the Combined screen.</div>';return;
   }
   cals.forEach(cal=>{
+    if(!cal.members)cal.members=[];
+    const isHost=!myName||(cal.members.length>0&&cal.members[0]===myName);
     const card=document.createElement("div");card.className="cs-cal-card";card.style.marginBottom="10px";
-    card.innerHTML=`<div class="cs-cal-card-header"><div class="cs-cal-dot" style="background:${cal.color}"></div><div class="cs-cal-name">${esc(cal.name)}</div></div>
-      <div class="cs-cal-body">
-        <div class="cs-invite-section">
-          <div class="cs-invite-label">Invite Link — sharing opens this calendar on the recipient's device</div>
-          <div class="cs-invite-row">
-            <div class="cs-code">${cal.inviteCode}</div>
-            <button class="cs-action-btn" onclick="copyInviteCode('${cal.id}')">Copy</button>
-            <button class="cs-action-btn outline" onclick="shareInviteLink('${cal.id}')">Share ↗</button>
-          </div>
+    // Header
+    const hdr=document.createElement("div");hdr.className="cs-cal-card-header";
+    hdr.innerHTML=`<div class="cs-cal-dot" style="background:${cal.color}"></div>
+      <div class="cs-cal-name">${esc(cal.name)}</div>
+      <span class="cs-cal-badge">${isHost?"👑 Host":"🔗 Member"}</span>`;
+    card.appendChild(hdr);
+    // Body
+    const body=document.createElement("div");body.className="cs-cal-body";
+    body.innerHTML=`<div class="cs-invite-section">
+        <div class="cs-invite-label">Invite Link — sharing opens this calendar on the recipient's device</div>
+        <div class="cs-invite-row">
+          <div class="cs-code">${cal.inviteCode}</div>
+          <button class="cs-action-btn" onclick="copyInviteCode('${cal.id}')">Copy</button>
+          <button class="cs-action-btn outline" onclick="shareInviteLink('${cal.id}')">Share ↗</button>
         </div>
-        <div style="font-family:var(--font-body);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);opacity:.55;margin-bottom:4px">Members: ${esc(cal.members?.join(", ")||"None")}</div>
       </div>`;
-    container.appendChild(card);
+    // Members list
+    const memWrap=document.createElement("div");memWrap.style.cssText="margin-bottom:8px";
+    const memTitle=document.createElement("div");
+    memTitle.style.cssText="font-family:var(--font-body);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);opacity:.7;margin-bottom:6px";
+    memTitle.textContent=`Members (${cal.members.length})${isHost?" — tap ✕ to remove":""}`;
+    memWrap.appendChild(memTitle);
+    const memList=document.createElement("div");memList.className="cs-members-list";
+    cal.members.forEach((m,idx)=>{
+      const isYou=m===myName||(idx===0&&!myName);
+      const isHostMem=idx===0;
+      const chip=document.createElement("span");chip.className="cs-member-chip"+(isYou?" is-you":"");
+      const av=document.createElement("div");av.className="cs-member-avatar";av.textContent=m.charAt(0).toUpperCase()||"?";av.style.background=cal.color;
+      chip.appendChild(av);
+      chip.appendChild(document.createTextNode(m+(isHostMem?" 👑":"")+(isYou?" (you)":"")));
+      if(isHost&&!isHostMem){
+        const del=document.createElement("button");del.className="cs-member-del";del.textContent="✕";del.title="Remove "+m;
+        del.addEventListener("click",e=>{
+          e.stopPropagation();
+          if(!confirm("Remove \""+m+"\" from \""+cal.name+"\"?"))return;
+          cal.members.splice(idx,1);
+          safeSave("cal-calendars",calendars);
+          buildCombinedManagePanel();renderCombinedCalendar();
+          toast("\""+m+"\" removed ✦");
+        });
+        chip.appendChild(del);
+      }
+      memList.appendChild(chip);
+    });
+    memWrap.appendChild(memList);body.appendChild(memWrap);
+    // Footer: host = delete, member = leave
+    const footerRow=document.createElement("div");
+    footerRow.style.cssText="padding-top:10px;border-top:1px solid rgba(128,128,128,.1);display:flex;justify-content:flex-end;gap:8px";
+    if(isHost){
+      const delBtn=document.createElement("button");delBtn.className="ccc-btn danger";delBtn.textContent="🗑 Delete Calendar";
+      delBtn.addEventListener("click",()=>{
+        if(!confirm("Delete \""+cal.name+"\" and all its events? This cannot be undone."))return;
+        calendars=calendars.filter(c=>c.id!==cal.id);events=events.filter(e=>e.calId!==cal.id);
+        safeSave("cal-calendars",calendars);safeSave("cal-events",events);
+        buildCombinedManagePanel();renderCombinedCalendar();renderCalendar();renderIdleEvents();
+        toast("\""+cal.name+"\" deleted ✦");
+      });
+      footerRow.appendChild(delBtn);
+    } else {
+      const leaveBtn=document.createElement("button");leaveBtn.className="ccc-btn danger";leaveBtn.textContent="↩ Leave Calendar";
+      leaveBtn.addEventListener("click",()=>{
+        if(!confirm("Leave \""+cal.name+"\"? You can rejoin with the invite code."))return;
+        const idx=cal.members.indexOf(myName);
+        if(idx>-1)cal.members.splice(idx,1);
+        events=events.filter(e=>!(e.calId===cal.id&&e.nameLabel===myName));
+        safeSave("cal-calendars",calendars);safeSave("cal-events",events);
+        buildCombinedManagePanel();renderCombinedCalendar();renderCalendar();renderIdleEvents();
+        toast("Left \""+cal.name+"\" ✦");
+      });
+      footerRow.appendChild(leaveBtn);
+    }
+    body.appendChild(footerRow);
+    card.appendChild(body);container.appendChild(card);
   });
 }
 
@@ -1897,14 +2524,26 @@ function renderCalList(){
   personal.forEach(cal=>{
     const canDel=cal.id!=="personal";
     const item=document.createElement("div");item.className="cal-item";
-    item.innerHTML=`<div class="cal-item-dot" style="background:${cal.color}"></div><div class="cal-item-name">${esc(cal.name)}</div><span class="cal-item-type type-personal">👤 Personal</span><button class="cal-toggle${cal.visible?"":" off"}" data-id="${cal.id}"></button>${canDel?`<button class="cal-item-del" data-id="${cal.id}">✕</button>`:""}`;
+    item.innerHTML=`<div class="cal-item-dot" style="background:${cal.color}"></div>
+      <input class="f-input" value="${esc(cal.name)}" data-id="${cal.id}" style="flex:1;padding:3px 7px;font-size:.76rem;height:auto;min-width:0">
+      <button class="action-btn rename-cal-btn" data-id="${cal.id}" style="padding:3px 8px;font-size:.54rem">Rename</button>
+      <button class="cal-toggle${cal.visible?"":" off"}" data-id="${cal.id}"></button>
+      ${canDel?`<button class="cal-item-del" data-id="${cal.id}">✕</button>`:""}`;
     sec.appendChild(item);
   });
   container.appendChild(sec);
+  // Rename
+  container.querySelectorAll(".rename-cal-btn").forEach(btn=>btn.addEventListener("click",()=>{
+    const inp=btn.closest(".cal-item").querySelector("input");
+    const name=inp.value.trim();if(!name){toast("Enter a name ✦");return;}
+    const cal=calendars.find(c=>c.id===btn.dataset.id);if(cal){cal.name=name;safeSave("cal-calendars",calendars);renderCalSections();toast("Renamed ✦");}
+  }));
+  // Toggle
   container.querySelectorAll(".cal-toggle").forEach(btn=>btn.addEventListener("click",()=>{const cal=calendars.find(c=>c.id===btn.dataset.id);if(cal){cal.visible=!cal.visible;btn.classList.toggle("off",!cal.visible);safeSave("cal-calendars",calendars);renderCalendar();renderCalSections();renderIdleEvents();}}));
+  // Delete
   container.querySelectorAll(".cal-item-del").forEach(btn=>btn.addEventListener("click",()=>{if(!confirm("Delete calendar and all its events?"))return;calendars=calendars.filter(c=>c.id!==btn.dataset.id);events=events.filter(e=>e.calId!==btn.dataset.id);safeSave("cal-calendars",calendars);safeSave("cal-events",events);if(activeCalId===btn.dataset.id)activeCalId="all";renderCalList();renderCalSections();renderCalendar();renderIdleEvents();toast("Deleted ✦");}));
 }
-document.querySelectorAll(".cal-type-btn").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".cal-type-btn").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");selCalType=btn.dataset.type;}));
+/* cal-type-btn removed — personal calendar only */
 document.getElementById("btn-save-cal").addEventListener("click",()=>{
   const name=document.getElementById("new-cal-name").value.trim();
   if(!name){toast("Please enter a name ✦");return;}
@@ -1924,7 +2563,7 @@ document.getElementById("btn-today").addEventListener("click",()=>{viewDate=new 
 /* ═══════════════════════════════════════
    PANEL HELPERS
 ═══════════════════════════════════════ */
-const ALL_PANELS=["add-event-panel","notes-panel","theme-panel","manage-cals-panel","holiday-panel","mood-popup","name-edit-panel","new-combined-panel","day-panel","combined-manage-panel"];
+const ALL_PANELS=["add-event-panel","notes-panel","theme-panel","manage-cals-panel","holiday-panel","mood-popup","name-edit-panel","new-combined-panel","day-panel","combined-manage-panel","cs-members-panel","album-panel"];
 function showP(id){
   closeAllPanels();curPanel=id;
   const el=document.getElementById(id);
